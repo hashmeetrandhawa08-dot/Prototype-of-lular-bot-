@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Lunar/Rover Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@500&display=swap" rel="stylesheet">
+    <style>
+        body {
+            background: #18243c;
+            font-family: 'Roboto', sans-serif;
+            color: #fff;
+            margin: 0;
+            padding: 0;
+        }
+        .dashboard {
+            max-width: 1200px;
+            margin: 30px auto;
+            background: #263859;
+            border-radius: 18px;
+            box-shadow: 0 0 24px rgba(30, 42, 80, 0.75);
+            padding: 30px 40px 40px 40px;
+            display: grid;
+            grid-template-columns: 2fr 2fr 2fr 2fr;
+            grid-template-rows: 120px 260px 220px;
+            gap: 25px;
+            grid-template-areas:
+                "metrics metrics metrics alerts"
+                "map map status logs"
+                "video hazards maint maint";
+        }
+        .metrics {
+            grid-area: metrics;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+        }
+        .metric-card {
+            width: 140px;
+            height: 140px;
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 32px #1c2742;
+        }
+        .temperature { background: radial-gradient(circle,#f34e4e 80%,#a82727 100%); }
+        .oxygen { background: radial-gradient(circle,#369aff 80%,#1d3850 100%); }
+        .spo2 { background: radial-gradient(circle,#66e26a 80%,#2a6443 100%); }
+        .alerts { background: radial-gradient(circle,#ffe171 80%,#d8b247 100%); }
+        .metric-label { font-size: 1.1rem; margin-top: 8px; }
+        .metric-value {
+            font-size: 2.6rem;
+            font-variant-numeric: tabular-nums;
+            text-align: center;
+            transition: all 0.3s;
+        }
+        .alerts-panel { grid-area: alerts; background: #222; border-radius: 10px; padding: 17px; box-shadow: 0 0 18px #2b364a;}
+        .alerts-panel h3 { margin: 0 0 10px 0;}
+        .alert-item { padding: 7px 0;}
+        .alert-red { color: #ff4343;}
+        .alert-yellow { color: #ffe26e;}
+        .alert-green { color: #6dda99;}
+        .map { grid-area: map; background: #232c47; border-radius: 10px; padding: 14px;}
+        .robot-status { grid-area: status; background: #232c47; border-radius: 10px; padding: 16px; }
+        .logs { grid-area: logs; background: #232c47; border-radius: 10px; padding: 15px;}
+        .maintenance-list { list-style: none; margin: 0; padding: 0; }
+        .maintenance-list li { margin: 5px 0;}
+        .video { grid-area: video; background: #232c47; border-radius: 10px; display: flex; align-items: center; justify-content: center;}
+        .hazards { grid-area: hazards; background: #232c47; border-radius: 10px; padding: 15px;}
+        .hazard-status { margin-bottom: 8px;}
+        .maint { grid-area: maint; background: #232c47; border-radius: 10px; padding: 16px;}
+        .maint-tasks { list-style: none; margin: 0; padding: 0; }
+        .maint-tasks li { margin: 8px 0;}
+        .map-img, .video-img, .robot-img { width: 100%; border-radius: 8px; }
+        .critical-alerts { color: #ff4343; font-weight: bold; font-size: 1rem; }
+        .status-label { font-weight: bold; color: #9ec9fc; }
+    </style>
+</head>
+<body>
+    <div class="dashboard">
+        <!-- Top Metrics -->
+        <div class="metrics">
+            <div class="metric-card temperature">
+                <div class="metric-value" id="temperature">120°C</div>
+                <div class="metric-label">TEMPERATURE</div>
+            </div>
+            <div class="metric-card oxygen">
+                <div class="metric-value" id="oxygen">18%</div>
+                <div class="metric-label">OXYGEN LEVEL</div>
+            </div>
+            <div class="metric-card spo2">
+                <div class="metric-value" id="spo2">95%</div>
+                <div class="metric-label">SpO₂</div>
+            </div>
+            <div class="metric-card alerts">
+                <div class="metric-value" id="alerts">3</div>
+                <div class="metric-label">ALERTS</div>
+            </div>
+        </div>
+        <!-- Alerts Panel -->
+        <div class="alerts-panel">
+            <h3>ALERTS</h3>
+            <div class="alert-item alert-red">Dust Accumulation Warning</div>
+            <div class="alert-item alert-red">Power System Anomaly - Solar Panel 0</div>
+            <div class="alert-item alert-yellow">Power System Anomaly Detected</div>
+            <div class="alert-item alert-green">Robot Docking Successful</div>
+        </div>
+        <!-- Robot Deployment Map -->
+        <div class="map">
+            <h4>MAP VISUALIZATION</h4>
+            <img src="https://images.unsplash.com/photo-1519125323398-675f0ddb6308?fit=crop&w=400&q=80" alt="Map" class="map-img"/>
+            <!-- Replace above src with actual map if desired -->
+        </div>
+        <!-- Robot Status Panel -->
+        <div class="robot-status">
+            <h4>ROBOT STATUS</h4>
+            <img src="https://images.unsplash.com/photo-1498050108023-c5249f4df085?fit=crop&w=200&q=80" alt="Robot" class="robot-img"/>
+            <p><span class="status-label">Status:</span> EXPLORING</p>
+            <p><span class="status-label">Battery:</span> 75%</p>
+            <p><span class="status-label">Location:</span> Sector C3</p>
+            <p><span class="status-label">Task:</span> Mineral Scan</p>
+        </div>
+        <!-- Maintenance Logs -->
+        <div class="logs">
+            <h4>MAINTENANCE LOGS</h4>
+            <ul class="maintenance-list">
+                <li>2024-10-26 Arm Calibration <span style="color: #6dda99;">(Completed)</span></li>
+                <li>2024-10-26 Arm Calibration <span style="color: #fded6e;">(Notified)</span></li>
+                <li>2024-09-03 Software Update v2.3 <span style="color: #6dda99;">(Installed)</span></li>
+                <li>2024-07-19 Software Upgrade v1 <span style="color: #6dda99;">(Completed)</span></li>
+                <li>Wheel Inspection <span style="color: #6dda99;">(Completed)</span></li>
+            </ul>
+        </div>
+        <!-- Video Demo -->
+        <div class="video">
+            <img src="https://img.icons8.com/ios-filled/100/ffffff/play-button-circled.png" alt="Video Demo" class="video-img" style="width:64px;height:64px;opacity:0.3;">
+        </div>
+        <!-- Hazard Detection -->
+        <div class="hazards">
+            <h4>HAZARD DETECTION</h4>
+            <div class="hazard-status" style="color:#ff4343;">High: Radiation</div>
+            <div class="hazard-status" style="color:#ffe26e;">Low: Chemical</div>
+            <div class="hazard-status" style="color:#f47c5c;">Present: Heat</div>
+        </div>
+        <!-- Maintenance Tasks -->
+        <div class="maint">
+            <h4>MAINTENANCE TASKS</h4>
+            <ul class="maint-tasks">
+                <li>Filter Change &#x2713;</li>
+                <li>Battery Recharge &#x2713;</li>
+                <li>Sensor Calibration &#x2713;</li>
+            </ul>
+            <div class="critical-alerts">
+                CRITICAL ALERTS:<br>UNEXPECTED HEAT SPIKE DETECTED IN SECTOR B3<br>
+                OXYGEN DEPLETION IN ZONE C5 - EVACUATE<br>
+                MALFUNCTION - ROBOT ARM #2 IMPAIRED
+            </div>
+        </div>
+    </div>
+    <!-- Animated Numbers Script -->
+    <script>
+        function flipNumber(element, newValue, unit) {
+            element.textContent = newValue + unit;
+            element.style.transform = "scaleY(-1)";
+            setTimeout(() => {
+                element.style.transform = "scaleY(1)";
+            }, 200);
+        }
+        function randomBetween(min, max, decimals = 0) {
+            const val = Math.random() * (max - min) + min;
+            return parseFloat(val.toFixed(decimals));
+        }
+
+        // Animate Temperature, Oxygen, SpO2, Alerts
+        const temperature = document.getElementById('temperature');
+        const oxygen = document.getElementById('oxygen');
+        const spo2 = document.getElementById('spo2');
+        const alerts = document.getElementById('alerts');
+
+        setInterval(() => {
+            flipNumber(temperature, randomBetween(20, 120, 1), "°C");
+            flipNumber(oxygen, randomBetween(10, 22, 0), "%");
+            flipNumber(spo2, randomBetween(94, 98, 0), "%");
+            flipNumber(alerts, randomBetween(0, 5, 0), "");
+        }, 2500);
+    </script>
+</body>
+</html>
